@@ -33,6 +33,7 @@
     <nav class="nav-filters">
       <button class="filter-btn active" onclick="filterProjects('all', this)">ALL</button>
       <button class="filter-btn" onclick="filterProjects('branding', this)">Branding & Identity</button>
+      <button class="filter-btn" onclick="filterProjects('uiux', this)">UI/UX</button>
       <button class="filter-btn" onclick="filterProjects('animation', this)">Animation</button>
       <button class="filter-btn" onclick="filterProjects('logos', this)">Logos</button>
       <button class="filter-btn" onclick="filterProjects('posters', this)">Posters</button>
@@ -47,7 +48,7 @@
   <!-- Сетка проектов -->
   <main class="gallery" data-active-category="all">
 
-    <!-- ================= 6 ПЕРВЫХ ПРОЕКТОВ ================= -->
+    <!-- ================= ПЕРВЫЕ ПРОЕКТЫ ================= -->
     
     <!-- 1. FrameworkFest (Кейс) -->
     <div class="card branding posters clickable-case" onclick="openProject('frameworkfest')">
@@ -61,22 +62,28 @@
       <div class="case-badge">VIEW CASE</div>
     </div>
 
-    <!-- 3. ARTIST Business Cards -->
-    <div class="card stationery">
-      <img src="images/Stationery/ARTIST bc.webp" alt="ARTIST Business Cards" fetchpriority="high" decoding="async">
+    <!-- 3. DenyOut Desktop Security App (Кейс) -->
+    <div class="card uiux branding clickable-case denyout-cover-card" onclick="openProject('denyout')">
+      <img src="images/UX/DenyOut.png" alt="DenyOut Desktop Security App" fetchpriority="high" decoding="async">
+      <div class="case-badge">VIEW CASE</div>
     </div>
 
-    <!-- 4. TM Poster -->
+    <!-- 4. ARTIST Business Cards -->
+    <div class="card stationery">
+      <img src="images/Stationery/ARTIST bc.webp" alt="ARTIST Business Cards" decoding="async">
+    </div>
+
+    <!-- 5. TM Poster -->
     <div class="card posters">
       <img src="images/Poster/TM_Poster.webp" alt="TM Poster" decoding="async">
     </div>
 
-    <!-- 5. Artini Magazine -->
+    <!-- 6. Artini Magazine -->
     <div class="card print">
       <img src="images/Print/Artini_magazine.webp" alt="Artini Magazine" decoding="async">
     </div>
 
-    <!-- 6. FaFest Poster (Кейс) -->
+    <!-- 7. FaFest Poster (Кейс) -->
     <div class="card posters branding clickable-case" onclick="openProject('fafest')">
       <img src="images/Poster/FaFest_poster.webp" alt="FaFest Poster" decoding="async">
       <div class="case-badge">VIEW CASE</div>
@@ -273,10 +280,18 @@
   </footer>
 
   <!-- JS ДЛЯ ФИЛЬТРАЦИИ, КЕЙСОВ, ЛАЙТБОКСА И BACK-TO-TOP -->
- <script>
+  <script>
     let currentCardElement = null;
 
     const brandingProjects = {
+      denyout: {
+        title: "DenyOut",
+        sub: "Desktop Security App for Browsing & AI Tools • UI/UX & Brand System",
+        desc: "Product interface, brand identity, and state-driven UX system for a desktop security tool that prevents secret leaks during everyday browsing and wraps AI agent commands for controlled access. Designed around calm status hierarchy, clear risk states, and guided recovery flows.",
+        prototypeEmbedUrl: "https://embed.figma.com/proto/6bBzgNnQi4opXVqvsApv9a/DenyOut?node-id=17-5859&viewport=425%2C98%2C0.25&scaling=scale-down-width&content-scaling=fixed&page-id=1%3A3&embed-host=share",
+        prototypeLabel: "Interactive Prototype",
+        images: []
+      },
       frameworkfest: {
         title: "Framework Fest",
         sub: "Film Festival Visual Identity",
@@ -323,7 +338,7 @@
       fairhelm: {
         title: "FairHelm",
         sub: "B2B Brand Identity, Motion & Guidelines",
-        desc: "End-to-end brand identity, logo animation, and an 11-page brand book for FairHelm, establishing colour architecture, typography, and digital communication standards.",
+        desc: "End-to-end brand identity, logo animation, and an 11-page brand book for FairHelm, establishing color architecture, typography, and digital communication standards.",
         images: [
           "images/Animation/FairHelm_animation_NEW.gif",
           "images/Branding_Identity/FairHelm/FairHelm_Post1.webp",
@@ -405,9 +420,11 @@
       const pid = getCardProjectId(card);
       if (pid) {
         document.getElementById('lightboxModal').classList.remove('active');
+        document.getElementById('modalBody').innerHTML = '';
         openProject(pid, card);
       } else {
         document.getElementById('projectModal').classList.remove('active');
+        document.getElementById('modalBody').innerHTML = '';
         openLightboxForCard(card);
       }
     }
@@ -471,6 +488,26 @@
       const modalBody = document.getElementById('modalBody');
       const fragment = document.createDocumentFragment();
 
+      if (proj.prototypeEmbedUrl) {
+        const protoWrap = document.createElement('div');
+        protoWrap.className = 'modal-prototype-embed';
+
+        if (proj.prototypeLabel) {
+          const label = document.createElement('div');
+          label.className = 'modal-prototype-label';
+          label.innerText = proj.prototypeLabel;
+          protoWrap.appendChild(label);
+        }
+
+        const iframe = document.createElement('iframe');
+        iframe.src = proj.prototypeEmbedUrl;
+        iframe.title = `${proj.title} Interactive Prototype`;
+        iframe.allowFullscreen = true;
+        iframe.loading = 'lazy';
+        protoWrap.appendChild(iframe);
+        fragment.appendChild(protoWrap);
+      }
+
       proj.images.forEach((imgUrl, idx) => {
         const img = document.createElement('img');
         img.src = imgUrl;
@@ -515,6 +552,7 @@
 
     function closeProjectModal() {
       document.getElementById('projectModal').classList.remove('active');
+      document.getElementById('modalBody').innerHTML = '';
       document.body.style.overflow = 'auto';
       updateBackToTopVisibility();
     }
@@ -639,7 +677,7 @@
       });
     }
 
-    /* Авто-открытие кейса по хэшу в URL (например, index.html#kraken) */
+    /* Авто-открытие кейса по хэшу в URL (например, index.html#denyout) */
     window.addEventListener('DOMContentLoaded', () => {
       const hash = window.location.hash.replace('#', '');
       if (hash && brandingProjects[hash]) {
